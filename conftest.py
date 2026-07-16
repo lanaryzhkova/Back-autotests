@@ -1,3 +1,4 @@
+import allure
 import pytest
 import os
 from dotenv import load_dotenv
@@ -60,28 +61,30 @@ def create_comment_data():
 @pytest.fixture()
 def created_post(posts_api, create_post_data):
     """Создаёт тестовый пост и удаляет его после завершения теста"""
-    post_data = create_post_data()
-    response = posts_api.create_post(post_data)
-    assert_status_code(response, 201)
-    post_id = response.json()["id"]
+    with allure.step("Создать тестовый пост"):
+        post_data = create_post_data()
+        response = posts_api.create_post(post_data)
+        assert_status_code(response, 201)
+        post_id = response.json()["id"]
 
-    yield post_id
+        yield post_id
 
-    posts_api.delete_post_permanently(post_id)
+        posts_api.delete_post_permanently(post_id)
 
 
 @pytest.fixture()
 def post_with_comment(comments_api, created_post, create_comment_data):
     """Создаёт тестовый пост и удаляет его после завершения теста"""
-    comment_data = create_comment_data(created_post)
+    with allure.step("Создать тестовый пост с комментарием"):
+        comment_data = create_comment_data(created_post)
 
-    response = comments_api.create_comment(comment_data)
-    response_data = response.json()
-    post_id = response_data["post"]
-    comment_id = response_data["id"]
-    assert_status_code(response, 201)
+        response = comments_api.create_comment(comment_data)
+        response_data = response.json()
+        post_id = response_data["post"]
+        comment_id = response_data["id"]
+        assert_status_code(response, 201)
 
-    yield {"post_id": post_id, "comment_id": comment_id}
+        yield {"post_id": post_id, "comment_id": comment_id}
 
 
 @pytest.fixture

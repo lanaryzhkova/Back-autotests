@@ -14,7 +14,7 @@ class BaseAPI:
         password = os.getenv("API_PASSWORD")
         self.session.auth = (username, password)
 
-    def _send_request(self, method, endpoint, **kwargs):
+    def _send_request(self, method, endpoint, **kwargs) -> requests.Response:
         """Универсальный метод отправки запроса"""
         url = f"{self.base_url}{endpoint}"
 
@@ -27,18 +27,18 @@ class BaseAPI:
             print(f"HTTP Error {e.response.status_code} - {e.response.text}")
             raise
 
-    def get_request(self, endpoint, **kwargs):
+    def get_request(self, endpoint: str, **kwargs) -> requests.Response:
         """Метод отправки GET-запроса"""
         return self._send_request("GET", endpoint, **kwargs)
 
-    def post_request(self, endpoint, **kwargs):
+    def post_request(self, endpoint: str, **kwargs) -> requests.Response:
         """Метод отправки POST-запроса"""
         return self._send_request("POST", endpoint, **kwargs)
 
-    def patch_request(self, endpoint, **kwargs):
+    def patch_request(self, endpoint: str, **kwargs) -> requests.Response:
         """Метод отправки PATCH-запроса"""
         return self._send_request("PATCH", endpoint, **kwargs)
 
-    def delete_request(self, endpoint, **kwargs):
+    def delete_request(self, endpoint: str, **kwargs) -> requests.Response:
         """Метод отправки DELETE-запроса"""
         return self._send_request("DELETE", endpoint, **kwargs)

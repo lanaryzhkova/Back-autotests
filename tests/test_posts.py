@@ -1,3 +1,4 @@
+import allure
 import pytest
 
 from helpers.assertions import (
@@ -8,10 +9,18 @@ from helpers.assertions import (
 )
 
 
+@allure.epic("WordPress API")
+@allure.feature("Посты")
 class TestPosts:
     """Класс для тестирования постов"""
 
-    @pytest.mark.parametrize("status", ["publish", "draft"])
+    @allure.story("Добавить пост на страницу")
+    @allure.severity(allure.severity_level.CRITICAL)
+    @pytest.mark.parametrize(
+        "status",
+        ["publish", "draft"],
+        ids=["Publish Post", "Draft Post"],
+    )
     def test_publish_post(self, posts_api, create_post_data, db, status):
         """Тестирование добавления поста"""
         post_data = create_post_data(status=status)
@@ -31,6 +40,8 @@ class TestPosts:
         delete_response = posts_api.delete_post_permanently(post_id)
         assert_status_code(delete_response, 200)
 
+    @allure.story("Редактировать пост на странице")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.parametrize(
         "field, value", [("title", "New title"), ("content", "New content")]
     )
@@ -53,6 +64,8 @@ class TestPosts:
         post_from_db = db.get_post_by_id(post_id)
         assert_post_in_db(post_from_db, edited_post)
 
+    @allure.story("Переместить пост в корзину")
+    @allure.severity(allure.severity_level.NORMAL)
     def test_move_to_bucket_post(self, posts_api, created_post, db):
         """Тестирование перемещения поста в корзину"""
         response = posts_api.move_to_bucket_post(created_post)
@@ -62,8 +75,11 @@ class TestPosts:
         assert_required_fields(response_data, ["id"])
 
         post_from_db = db.get_post_by_id(created_post)
-        assert post_from_db["post_status"] == "trash", "Пост не перемещен в корзину"
+        with allure.step("Проверить статус записи в БД"):
+            assert post_from_db["post_status"] == "trash", "Пост не перемещен в корзину"
 
+    @allure.story("Удалить пост навсегда")
+    @allure.severity(allure.severity_level.CRITICAL)
     def test_delete_post_permanently(self, posts_api, create_post_data, db):
         """Тестирование удаления поста навсегда"""
         post_data = create_post_data()
@@ -82,4 +98,5 @@ class TestPosts:
         )
 
         post_from_db = db.get_post_by_id(post_id)
-        assert post_from_db is None, "Пост не был удалён из БД"
+        with allure.step("Проверить отсутствие записи в БД"):
+            assert post_from_db is None, "Пост не был удалён из БД"

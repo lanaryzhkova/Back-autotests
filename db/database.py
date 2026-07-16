@@ -1,3 +1,4 @@
+import allure
 import pymysql
 
 
@@ -13,7 +14,8 @@ class Database:
             cursorclass=pymysql.cursors.DictCursor,
         )
 
-    def get_post_by_id(self, post_id):
+    @allure.step("Получить данные поста (id {post_id}) из БД")
+    def get_post_by_id(self, post_id: int):
         """Получить пост по id"""
         with self.connection.cursor() as cursor:
             cursor.execute(
@@ -26,7 +28,8 @@ class Database:
             )
             return cursor.fetchone()
 
-    def get_comment_by_id(self, comment_id):
+    @allure.step("Получить данные комментария (id {comment_id}) из БД")
+    def get_comment_by_id(self, comment_id: int):
         """Получить комментарий по id"""
         with self.connection.cursor() as cursor:
             cursor.execute(

@@ -1,6 +1,8 @@
+import allure
 from requests import Response
 
 
+@allure.step("Проверить код состояния")
 def assert_status_code(response: Response, expected_code: int):
     """Проверка кода состояния"""
     current_code = response.status_code
@@ -9,12 +11,14 @@ def assert_status_code(response: Response, expected_code: int):
     )
 
 
+@allure.step("Проверить наличие полей в теле ответа")
 def assert_required_fields(response_data: dict, required_fields: list):
     """Проверка наличия требуемых полей в теле ответа"""
     for field in required_fields:
         assert field in response_data, f"Поле '{field}' отсутствует в ответе"
 
 
+@allure.step("Проверить значения полей в теле ответа для поста")
 def assert_post_values(response_data: dict, post_data: dict):
     """Проверка значений поста в теле ответа"""
     assert response_data["title"]["raw"] == post_data["title"], (
@@ -28,6 +32,7 @@ def assert_post_values(response_data: dict, post_data: dict):
     )
 
 
+@allure.step("Проверить данные поста в БД")
 def assert_post_in_db(post_from_db: dict, post_data: dict):
     """Проверка данных поста в базе данных"""
     assert post_from_db["post_content"] == post_data["content"], (
@@ -41,6 +46,7 @@ def assert_post_in_db(post_from_db: dict, post_data: dict):
     )
 
 
+@allure.step("Проверить значения полей в теле ответа для комментария")
 def assert_comment_values(response_data: dict, comment_data: dict):
     """Проверка значений поста в теле ответа"""
     assert response_data["content"]["raw"] == comment_data["content"], (
@@ -52,8 +58,13 @@ def assert_comment_values(response_data: dict, comment_data: dict):
     assert response_data["parent"] == comment_data["parent"], (
         "Значение поля parent не соответствует ожидаемому"
     )
+    if "author_name" in comment_data:
+        assert response_data["author_name"] == comment_data["author_name"], (
+            "Значение поля parent не соответствует ожидаемому"
+        )
 
 
+@allure.step("Проверить данные комментария в БД")
 def assert_comment_in_db(comment_from_db: dict, comment_data: dict):
     """Проверка данных комментария в базе данных"""
     assert comment_from_db["comment_content"] == comment_data["content"], (
@@ -65,3 +76,7 @@ def assert_comment_in_db(comment_from_db: dict, comment_data: dict):
     assert comment_from_db["comment_parent"] == comment_data["parent"], (
         "Родительский элемент комментария в БД не совпадает с ожидаемым"
     )
+    if "author_name" in comment_data:
+        assert comment_from_db["comment_author"] == comment_data["author_name"], (
+            "Автор комментария в БД не совпадает с ожидаемым"
+        )

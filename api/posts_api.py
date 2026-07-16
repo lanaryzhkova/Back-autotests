@@ -1,3 +1,6 @@
+import allure
+from requests import Response
+
 from api.base_api import BaseAPI
 
 
@@ -6,30 +9,30 @@ class PostsApi(BaseAPI):
 
     POSTS_ENDPOINT = "/posts"
 
-    def get_posts(self):
+    @allure.step("Получить все посты")
+    def get_posts(self) -> Response:
         """Запрос на получение всех постов"""
-        response = self.get_request(self.POSTS_ENDPOINT)
-        return response
+        return self.get_request(self.POSTS_ENDPOINT)
 
-    def create_post(self, data):
+    @allure.step("Добавить пост")
+    def create_post(self, data: dict) -> Response:
         """Запрос на добавление поста"""
-        response = self.post_request(self.POSTS_ENDPOINT, json=data)
-        return response
+        return self.post_request(self.POSTS_ENDPOINT, json=data)
 
-    def edit_post(self, post_id, data):
+    @allure.step("Отредактировать пост")
+    def edit_post(self, post_id, data: dict) -> Response:
         """Запрос на редактирование поста"""
         endpoint = f"{self.POSTS_ENDPOINT}/{post_id}"
-        response = self.patch_request(endpoint, json=data)
-        return response
+        return self.patch_request(endpoint, json=data)
 
-    def move_to_bucket_post(self, post_id):
+    @allure.step("Переместить пост в корзину")
+    def move_to_bucket_post(self, post_id: int) -> Response:
         """Запрос на перемещение поста в корзину"""
         endpoint = f"{self.POSTS_ENDPOINT}/{post_id}"
-        response = self.delete_request(endpoint)
-        return response
+        return self.delete_request(endpoint)
 
-    def delete_post_permanently(self, post_id):
+    @allure.step("Удалить пост навсегда")
+    def delete_post_permanently(self, post_id: int) -> Response:
         """Запрос на удаление поста навсегда"""
         endpoint = f"{self.POSTS_ENDPOINT}/{post_id}&force=true"
-        response = self.delete_request(endpoint)
-        return response
+        return self.delete_request(endpoint)

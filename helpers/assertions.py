@@ -1,10 +1,12 @@
 from requests import Response
 
+
 def assert_status_code(response: Response, expected_code: int):
     """Проверка кода состояния"""
     current_code = response.status_code
-    assert current_code == expected_code, \
-    f'Ожидался статус код "{expected_code}", но получен {current_code}. Тело ответа {response.text}'
+    assert current_code == expected_code, (
+        f'Ожидался статус код "{expected_code}", но получен {current_code}. Тело ответа {response.text}'
+    )
 
 
 def assert_required_fields(response_data: dict, required_fields: list):
@@ -15,13 +17,51 @@ def assert_required_fields(response_data: dict, required_fields: list):
 
 def assert_post_values(response_data: dict, post_data: dict):
     """Проверка значений поста в теле ответа"""
-    assert response_data["title"]["raw"] == post_data["title"], "Значение поля title.raw не соответствует ожидаемому"
-    assert response_data["content"]["raw"] == post_data["content"], "Значение поля content.raw не соответствует ожидаемому"
-    assert response_data["status"] == post_data["status"], "Значение поля status не соответствует ожидаемому"
+    assert response_data["title"]["raw"] == post_data["title"], (
+        "Значение поля title.raw не соответствует ожидаемому"
+    )
+    assert response_data["content"]["raw"] == post_data["content"], (
+        "Значение поля content.raw не соответствует ожидаемому"
+    )
+    assert response_data["status"] == post_data["status"], (
+        "Значение поля status не соответствует ожидаемому"
+    )
 
 
 def assert_post_in_db(post_from_db: dict, post_data: dict):
     """Проверка данных поста в базе данных"""
-    assert post_from_db["post_content"] == post_data["content"], "Содержимое поста не совпадает с ожидаемым"
-    assert post_from_db["post_title"] == post_data["title"], "Заголовок поста не совпадает с ожидаемым"
-    assert post_from_db["post_status"] == post_data["status"], "Статус поста не совпадает с ожидаемым"
+    assert post_from_db["post_content"] == post_data["content"], (
+        "Содержимое поста в БД не совпадает с ожидаемым"
+    )
+    assert post_from_db["post_title"] == post_data["title"], (
+        "Заголовок поста в БД не совпадает с ожидаемым"
+    )
+    assert post_from_db["post_status"] == post_data["status"], (
+        "Статус поста в БД не совпадает с ожидаемым"
+    )
+
+
+def assert_comment_values(response_data: dict, comment_data: dict):
+    """Проверка значений поста в теле ответа"""
+    assert response_data["content"]["raw"] == comment_data["content"], (
+        "Значение поля content.raw не соответствует ожидаемому"
+    )
+    assert response_data["post"] == comment_data["post"], (
+        "Значение поля post не соответствует ожидаемому"
+    )
+    assert response_data["parent"] == comment_data["parent"], (
+        "Значение поля parent не соответствует ожидаемому"
+    )
+
+
+def assert_comment_in_db(comment_from_db: dict, comment_data: dict):
+    """Проверка данных комментария в базе данных"""
+    assert comment_from_db["comment_content"] == comment_data["content"], (
+        "Текст комментария в БД не совпадает с ожидаемым"
+    )
+    assert comment_from_db["comment_post_ID"] == comment_data["post"], (
+        "Пост комментария в БД не совпадает с ожидаемым"
+    )
+    assert comment_from_db["comment_parent"] == comment_data["parent"], (
+        "Родительский элемент комментария в БД не совпадает с ожидаемым"
+    )

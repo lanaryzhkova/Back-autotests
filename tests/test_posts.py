@@ -1,12 +1,17 @@
-
 import pytest
 
-from helpers.assertions import assert_status_code, assert_required_fields, assert_post_in_db, assert_post_values
+from helpers.assertions import (
+    assert_status_code,
+    assert_required_fields,
+    assert_post_in_db,
+    assert_post_values,
+)
+
 
 class TestPosts:
     """Класс для тестирования постов"""
-    @pytest.mark.parametrize("status", 
-                             ["publish", "draft"])
+
+    @pytest.mark.parametrize("status", ["publish", "draft"])
     def test_publish_post(self, posts_api, create_post_data, db, status):
         """Тестирование добавления поста"""
         post_data = create_post_data(status=status)
@@ -16,7 +21,7 @@ class TestPosts:
 
         response_data = create_response.json()
         post_id = response_data["id"]
-        
+
         assert_required_fields(response_data, ["id", "title", "content", "status"])
         assert_post_values(response_data, post_data)
 
@@ -26,11 +31,12 @@ class TestPosts:
         delete_response = posts_api.delete_post_permanently(post_id)
         assert_status_code(delete_response, 200)
 
-
-    @pytest.mark.parametrize("field, value", 
-                             [("title", "New title"),
-                              ("content", "New content")])
-    def test_edit_post(self, posts_api, created_post, create_post_data, db, field, value):
+    @pytest.mark.parametrize(
+        "field, value", [("title", "New title"), ("content", "New content")]
+    )
+    def test_edit_post(
+        self, posts_api, created_post, create_post_data, db, field, value
+    ):
         """Тестирование редактирования поста"""
         edited_post = create_post_data(**{field: value})
 
@@ -40,13 +46,12 @@ class TestPosts:
 
         response_data = response.json()
         post_id = response_data["id"]
-        
+
         assert_required_fields(response_data, ["id", "title", "content", "status"])
         assert_post_values(response_data, edited_post)
 
         post_from_db = db.get_post_by_id(post_id)
         assert_post_in_db(post_from_db, edited_post)
-
 
     def test_move_to_bucket_post(self, posts_api, created_post, db):
         """Тестирование перемещения поста в корзину"""
@@ -55,10 +60,9 @@ class TestPosts:
 
         assert_status_code(response, 200)
         assert_required_fields(response_data, ["id"])
-        
+
         post_from_db = db.get_post_by_id(created_post)
         assert post_from_db["post_status"] == "trash", "Пост не перемещен в корзину"
-
 
     def test_delete_post_permanently(self, posts_api, create_post_data, db):
         """Тестирование удаления поста навсегда"""
@@ -73,7 +77,9 @@ class TestPosts:
 
         assert_status_code(delete_response, 200)
         assert_required_fields(delete_response_data, ["deleted"])
-        assert delete_response_data["deleted"], "Значение поля deleted не соответствует ожидаемому"
+        assert delete_response_data["deleted"], (
+            "Значение поля deleted не соответствует ожидаемому"
+        )
 
         post_from_db = db.get_post_by_id(post_id)
-        assert post_from_db is None, 'Пост не был удалён из БД'
+        assert post_from_db is None, "Пост не был удалён из БД"

@@ -1,0 +1,64 @@
+import pytest
+import os
+from dotenv import load_dotenv
+
+from api.posts_api import PostsApi
+from db.database import Database
+from helpers.assertions import assert_status_code
+from models import Post
+
+load_dotenv()
+
+@pytest.fixture(scope="session")
+def get_base_url():
+    """Возвращает BASE_URL из переменной окружения"""
+    return os.getenv('BASE_URL')
+
+
+@pytest.fixture()
+def posts_api(get_base_url):
+    """Возвращает клиент для работы с API постов"""
+    return PostsApi(get_base_url)
+
+
+@pytest.fixture()
+def create_post_data():
+    """Возвращает функцию для генерации данных поста"""
+    def _create_post_data(**kwargs):
+        default_data = {
+            "content": "content",
+            "title": "title",
+            "status": "publish"
+        }
+
+        default_data.update(kwargs)
+
+        return Post(**default_data).model_dump(exclude_unset=True)
+
+    return _create_post_data
+
+@pytest.fixture()
+def created_post(posts_api, create_post_data):
+    """Создаёт тестовый пост и удаляет его после завершения теста"""
+    post_data = create_post_data()
+    response = posts_api.create_post(post_data)
+    assert_status_code(response, 201)
+    post_id = response.json()["id"]
+
+    yield post_id
+
+    posts_api.delete_post_permanently(post_id)
+
+@pytest.fixture
+def db():
+    """Предоставляет подключение к базе данных WordPress"""
+    database = Database(
+        host="localhost",
+        user="wordpress",
+        password="wordpress",
+        database="wordpress"
+    )
+
+    yield database
+
+    database.connection.close()

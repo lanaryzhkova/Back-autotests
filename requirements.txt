@@ -1,0 +1,4 @@
+pytest
+pydantic
+requests
+pymysql

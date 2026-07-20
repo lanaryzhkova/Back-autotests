@@ -1,13 +1,14 @@
+import os
+
 import allure
 import pytest
-import os
 from dotenv import load_dotenv
 
-from api.posts_api import PostsApi
 from api.comments_api import CommentsApi
+from api.posts_api import PostsApi
 from db.database import Database
 from helpers.assertions import assert_status_code
-from models import Post, Comment
+from helpers.factories import build_comment_payload, build_post_payload
 
 load_dotenv()
 
@@ -35,11 +36,7 @@ def create_post_data():
     """Возвращает функцию для генерации данных поста"""
 
     def _create_post_data(**kwargs):
-        default_data = {"content": "content", "title": "title", "status": "publish"}
-
-        default_data.update(kwargs)
-
-        return Post(**default_data).model_dump(exclude_unset=True)
+        return build_post_payload(**kwargs)
 
     return _create_post_data
 
@@ -49,11 +46,7 @@ def create_comment_data():
     """Возвращает функцию для генерации данных комментария"""
 
     def _create_comment_data(post_id, **kwargs):
-        default_data = {"post": post_id, "content": "My comment", "parent": 0}
-
-        default_data.update(kwargs)
-
-        return Comment(**default_data).model_dump(exclude_unset=True)
+        return build_comment_payload(post_id, **kwargs)
 
     return _create_comment_data
 

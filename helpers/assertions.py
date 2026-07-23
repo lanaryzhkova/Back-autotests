@@ -34,7 +34,7 @@ def assert_post_values(response_data: dict, post_data: dict):
 
 @allure.step("Проверить данные поста в БД")
 def assert_post_in_db(post_from_db: dict, post_data: dict):
-    """Проверка данных поста в базе данных"""
+    """Проверка отправленных данных поста в базе данных"""
     assert post_from_db["post_content"] == post_data["content"], (
         "Содержимое поста в БД не совпадает с ожидаемым"
     )
@@ -79,4 +79,26 @@ def assert_comment_in_db(comment_from_db: dict, comment_data: dict):
     if "author_name" in comment_data:
         assert comment_from_db["comment_author"] == comment_data["author_name"], (
             "Автор комментария в БД не совпадает с ожидаемым"
+        )
+
+@allure.step('Сравнить данные поста из тела ответа и БД')
+def assert_post_from_response_and_db(posts_from_db, response_data):
+    if isinstance(posts_from_db, dict):
+        posts_from_db = [posts_from_db]
+    if isinstance(response_data, dict):
+        response_data = [response_data]
+
+    assert len(posts_from_db) == len(response_data), (
+        "Количество постов в БД и ответе API не совпадает"
+    )
+    for post_from_db, post_from_response in zip(posts_from_db, response_data):
+        assert post_from_db["ID"] == post_from_response["id"], "ID поста не совпадает"
+        assert post_from_db["post_title"] == post_from_response["title"]["rendered"], (
+            "Заголовок поста в БД не совпадает"
+        )
+        assert post_from_db["post_content"] in post_from_response["content"]["rendered"], (
+            "Содержимое поста в БД не совпадает"
+        )
+        assert post_from_db["post_status"] == post_from_response["status"], (
+            "Статус поста в БД не совпадает"
         )

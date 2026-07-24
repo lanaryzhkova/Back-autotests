@@ -81,6 +81,7 @@ def assert_сomment_model_matches_db(comment_from_db: dict, comment_data: dict):
             "Автор комментария в БД не совпадает с ожидаемым"
         )
 
+
 @allure.step("Сравнить данные поста из тела ответа и БД")
 def assert_post_response_matches_db(data_from_db, response_data):
     """Проверка соответствия данных поста из тела ответа и БД"""
@@ -97,14 +98,15 @@ def assert_post_response_matches_db(data_from_db, response_data):
         assert post_from_db["post_title"] == post_from_response["title"]["rendered"], (
             "Заголовок поста в БД не совпадает"
         )
-        assert post_from_db["post_content"] in post_from_response["content"]["rendered"], (
-            "Содержимое поста в БД не совпадает"
-        )
+        assert (
+            post_from_db["post_content"] in post_from_response["content"]["rendered"]
+        ), "Содержимое поста в БД не совпадает"
         assert post_from_db["post_status"] == post_from_response["status"], (
             "Статус поста в БД не совпадает"
         )
 
-@allure.step('Сравнить данные комментария из тела ответа и БД')
+
+@allure.step("Сравнить данные комментария из тела ответа и БД")
 def assert_comment_response_matches_db(data_from_db, response_data):
     """Проверка соответствия данных комментария из тела ответа и БД"""
     if isinstance(data_from_db, dict):
@@ -116,13 +118,16 @@ def assert_comment_response_matches_db(data_from_db, response_data):
         "Количество комментариев в БД и ответе API не совпадает"
     )
     for comment_from_db, comment_from_response in zip(data_from_db, response_data):
-        assert comment_from_db["comment_ID"] == comment_from_response["id"], "ID комментария не совпадает"
+        assert comment_from_db["comment_ID"] == comment_from_response["id"], (
+            "ID комментария не совпадает"
+        )
         assert comment_from_db["comment_post_ID"] == comment_from_response["post"], (
             "ID поста в БД не совпадает"
         )
-        assert comment_from_db["comment_content"] in comment_from_response["content"]["rendered"], (
-            "Содержимое комментария в БД не совпадает"
-        )
+        assert (
+            comment_from_db["comment_content"]
+            in comment_from_response["content"]["rendered"]
+        ), "Содержимое комментария в БД не совпадает"
         assert comment_from_db["comment_parent"] == comment_from_response["parent"], (
             "Родительский элемент комментария в БД не совпадает"
         )

@@ -1,13 +1,10 @@
 import allure
 import pytest
 
-from helpers.assertions import (
-    assert_status_code,
-    assert_required_fields,
-    assert_comment_values,
-    assert_сomment_model_matches_db,
-    assert_comment_response_matches_db,
-)
+from helpers.assertions import (assert_comment_response_matches_db,
+                                assert_comment_values, assert_required_fields,
+                                assert_status_code,
+                                assert_сomment_model_matches_db)
 
 
 @allure.epic("WordPress API")
@@ -107,18 +104,21 @@ class TestComments:
 
     @allure.story("Получить список последних 10 комментариев (поведение по умолчанию)")
     @allure.severity(allure.severity_level.NORMAL)
-    def test_get_10_last_comments(self, comments_api, create_post_data, create_comment_data, db):
+    def test_get_10_last_comments(
+        self, comments_api, create_post_data, create_comment_data, db
+    ):
         """Тестирование получения 10 последних комментариев"""
         post_data = create_post_data()
         post_id = db.add_post(post_data)
         comment_data = create_comment_data(post_id)
-        
+
         for i in range(1, 10):
             db.add_comment_to_post(
-                {"post": comment_data["post"],
-                 "content": f"D2 {comment_data["content"]}",
-                 "parent": comment_data["parent"]
-                 }
+                {
+                    "post": comment_data["post"],
+                    "content": f"D2 {comment_data['content']}",
+                    "parent": comment_data["parent"],
+                }
             )
 
         response = comments_api.get_10_last_comments()
@@ -126,7 +126,7 @@ class TestComments:
 
         assert_status_code(response, 200)
 
-        for comment in response_data: 
+        for comment in response_data:
             assert_required_fields(comment, ["id", "post", "content"])
 
         comments_from_db = db.get_10_last_comments()
@@ -135,18 +135,20 @@ class TestComments:
         for comment in response_data:
             db.delete_comment_by_id(comment["id"])
 
-        db.delete_post_by_title(f"{post_data["title"]}%")
-    
+        db.delete_post_by_title(f"{post_data['title']}%")
+
     @allure.story("Получить комментарий по существующему id")
     @allure.severity(allure.severity_level.NORMAL)
-    def test_get_comment_by_exist_id(self, comments_api, create_post_data, create_comment_data, db):
+    def test_get_comment_by_exist_id(
+        self, comments_api, create_post_data, create_comment_data, db
+    ):
         """Тестирование получения комментария по id"""
         post_data = create_post_data()
         post_id = db.add_post(post_data)
-        
+
         comment_data = create_comment_data(post_id, content="D2 Comment")
         comment_id = db.add_comment_to_post(comment_data)
-        
+
         response = comments_api.get_comment_by_id(comment_id)
         response_data = response.json()
 
@@ -157,7 +159,7 @@ class TestComments:
         assert_comment_response_matches_db(comment_from_db, response_data)
 
         db.delete_comment_by_id(comment_id)
-        db.delete_post_by_title(f"{post_data["title"]}%")
+        db.delete_post_by_title(f"{post_data['title']}%")
 
     @allure.story("Получить комментарий по несуществующему id")
     @allure.severity(allure.severity_level.NORMAL)

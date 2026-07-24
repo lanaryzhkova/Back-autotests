@@ -2,7 +2,7 @@ import allure
 from requests import HTTPError, Response
 
 from api.base_api import BaseAPI
-from api.endpoints import get_endpoint, POSTS_ENDPOINT
+from api.endpoints import POSTS_ENDPOINT, get_endpoint
 
 
 class PostsApi(BaseAPI):

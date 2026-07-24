@@ -1,13 +1,10 @@
 import allure
 import pytest
 
-from helpers.assertions import (
-    assert_status_code,
-    assert_required_fields,
-    assert_post_model_matches_db,
-    assert_post_values,
-    assert_post_response_matches_db,
-)
+from helpers.assertions import (assert_post_model_matches_db,
+                                assert_post_response_matches_db,
+                                assert_post_values, assert_required_fields,
+                                assert_status_code)
 
 
 @allure.epic("WordPress API")
@@ -102,7 +99,9 @@ class TestPosts:
         with allure.step("Проверить отсутствие записи в БД"):
             assert post_from_db is None, "Пост не был удалён из БД"
 
-    @allure.story("Получить список последних 10 опубликованных постов (поведение по умолчанию)")
+    @allure.story(
+        "Получить список последних 10 опубликованных постов (поведение по умолчанию)"
+    )
     @allure.severity(allure.severity_level.NORMAL)
     def test_get_10_last_posts(self, posts_api, db, create_post_data):
         """Тестирование получения 10 последних опубликованных постов"""
@@ -110,9 +109,9 @@ class TestPosts:
         for i in range(1, 11):
             db.add_post(
                 {
-                    "title": f"D2 {post_data["title"]}{i}",
-                    "content": f"D2 {post_data["content"]}{i}",
-                    "status": f"{post_data["status"]}",
+                    "title": f"D2 {post_data['title']}{i}",
+                    "content": f"D2 {post_data['content']}{i}",
+                    "status": f"{post_data['status']}",
                 }
             )
         response = posts_api.get_posts()
@@ -127,7 +126,7 @@ class TestPosts:
         last_10_posts_from_db = db.get_10_last_posts()
         assert_post_response_matches_db(last_10_posts_from_db, response_data)
 
-        db.delete_post_by_title(f"D2 {post_data["title"]}%")
+        db.delete_post_by_title(f"D2 {post_data['title']}%")
 
     @allure.story("Получить пост по существующему id")
     @allure.severity(allure.severity_level.NORMAL)
@@ -145,7 +144,7 @@ class TestPosts:
         post_from_db = db.get_post_by_id(post_id)
         assert_post_response_matches_db(post_from_db, response_data)
 
-        db.delete_post_by_title(f"{post_data["title"]}%")
+        db.delete_post_by_title(f"{post_data['title']}%")
 
     @allure.story("Получить пост по несуществующему id")
     @allure.severity(allure.severity_level.NORMAL)
@@ -153,7 +152,7 @@ class TestPosts:
         """Тестирование получения поста по несуществующему id"""
         response = posts_api.get_post_by_id(0)
         assert_status_code(response, 404)
-        
+
         response_data = response.json()
         assert_required_fields(response_data, ["code", "message"])
         assert response_data["code"] == "rest_post_invalid_id"

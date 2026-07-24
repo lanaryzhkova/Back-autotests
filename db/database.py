@@ -41,7 +41,7 @@ class Database:
                 (comment_id,),
             )
             return cursor.fetchone()
-    
+
     @allure.step("Добавить пост {post_data} в БД")
     def add_post(self, post_data: dict):
         """Добавить пост в БД"""
@@ -177,11 +177,14 @@ class Database:
             );
 
                 """,
-                (comment_data["post"], comment_data["content"], comment_data["parent"],)
+                (
+                    comment_data["post"],
+                    comment_data["content"],
+                    comment_data["parent"],
+                ),
             )
             self.connection.commit()
             return cursor.lastrowid
-
 
     @allure.step("Удалить комментарий id: {comment_id} из БД")
     def delete_comment_by_id(self, comment_id: str):

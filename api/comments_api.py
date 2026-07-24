@@ -1,5 +1,5 @@
 import allure
-from requests import Response
+from requests import HTTPError, Response
 
 from api.base_api import BaseAPI
 from api.endpoints import get_endpoint, COMMENTS_ENDPOINT
@@ -25,3 +25,17 @@ class CommentsApi(BaseAPI):
     @allure.step("Удалить комментарий навсегда")
     def delete_comment_permanently(self, comment_id: int) -> Response:
         return self.delete_request(get_endpoint(COMMENTS_ENDPOINT, comment_id, force=True))
+    
+    @allure.step("Получить комментарий по id")
+    def get_comment_by_id(self, comment_id: int) -> Response:
+        try:
+            return self.get_request(get_endpoint(COMMENTS_ENDPOINT, comment_id))
+        except HTTPError as e:
+            if e.response.status_code == 404:
+                return e.response
+            raise
+
+    @allure.step("Получить 10 последних комментариев (по умолчанию)")
+    def get_10_last_comments(self) -> Response:
+        return self.get_request(get_endpoint(COMMENTS_ENDPOINT))
+

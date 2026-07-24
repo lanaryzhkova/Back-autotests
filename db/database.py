@@ -136,3 +136,76 @@ class Database:
                 (title,),
             )
             self.connection.commit()
+
+    def add_comment_to_post(self, comment_data: dict):
+        """Добавить комментарий к посту"""
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO wp_comments (
+                comment_post_ID,
+                comment_author,
+                comment_author_email,
+                comment_author_url,
+                comment_author_IP,
+                comment_date,
+                comment_date_gmt,
+                comment_content,
+                comment_karma,
+                comment_approved,
+                comment_agent,
+                comment_type,
+                comment_parent,
+                user_id
+            )
+            VALUES (
+                %s,
+                'Author_1',
+                'author1@test.com',
+                '',
+                '127.0.0.1',
+                NOW(),
+                UTC_TIMESTAMP(),
+                %s,
+                0,
+                '1',
+                '',
+                'comment',
+                %s,
+                0
+            );
+
+                """,
+                (comment_data["post"], comment_data["content"], comment_data["parent"],)
+            )
+            self.connection.commit()
+            return cursor.lastrowid
+
+
+    @allure.step("Удалить комментарий id: {comment_id} из БД")
+    def delete_comment_by_id(self, comment_id: str):
+        """Удалить комментарий по id"""
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                """
+                DELETE FROM wp_comments
+                WHERE comment_ID = %s
+                """,
+                (comment_id,),
+            )
+            self.connection.commit()
+
+    @allure.step("Получить 10 последних комментариев из БД")
+    def get_10_last_comments(self):
+        """Получить 10 последних комментариев"""
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT *
+                FROM wp_comments
+                WHERE comment_approved = 1
+                ORDER BY comment_ID DESC
+                LIMIT 10
+                """
+            )
+            return cursor.fetchall()

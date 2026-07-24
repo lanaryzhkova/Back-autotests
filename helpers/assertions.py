@@ -64,7 +64,7 @@ def assert_comment_values(response_data: dict, comment_data: dict):
         )
 
 
-@allure.step("Проверить данные комментария в БД")
+@allure.step("Проверить отправленные данные комментария в БД")
 def assert_comment_in_db(comment_from_db: dict, comment_data: dict):
     """Проверка данных комментария в базе данных"""
     assert comment_from_db["comment_content"] == comment_data["content"], (
@@ -82,16 +82,16 @@ def assert_comment_in_db(comment_from_db: dict, comment_data: dict):
         )
 
 @allure.step('Сравнить данные поста из тела ответа и БД')
-def assert_post_from_response_and_db(posts_from_db, response_data):
-    if isinstance(posts_from_db, dict):
-        posts_from_db = [posts_from_db]
+def assert_post_from_response_and_db(data_from_db, response_data):
+    if isinstance(data_from_db, dict):
+        data_from_db = [data_from_db]
     if isinstance(response_data, dict):
         response_data = [response_data]
 
-    assert len(posts_from_db) == len(response_data), (
+    assert len(data_from_db) == len(response_data), (
         "Количество постов в БД и ответе API не совпадает"
     )
-    for post_from_db, post_from_response in zip(posts_from_db, response_data):
+    for post_from_db, post_from_response in zip(data_from_db, response_data):
         assert post_from_db["ID"] == post_from_response["id"], "ID поста не совпадает"
         assert post_from_db["post_title"] == post_from_response["title"]["rendered"], (
             "Заголовок поста в БД не совпадает"
@@ -101,4 +101,26 @@ def assert_post_from_response_and_db(posts_from_db, response_data):
         )
         assert post_from_db["post_status"] == post_from_response["status"], (
             "Статус поста в БД не совпадает"
+        )
+
+@allure.step('Сравнить данные комментария из тела ответа и БД')
+def assert_comment_from_response_and_db(data_from_db, response_data):
+    if isinstance(data_from_db, dict):
+        data_from_db = [data_from_db]
+    if isinstance(response_data, dict):
+        response_data = [response_data]
+
+    assert len(data_from_db) == len(response_data), (
+        "Количество комментариев в БД и ответе API не совпадает"
+    )
+    for comment_from_db, comment_from_response in zip(data_from_db, response_data):
+        assert comment_from_db["comment_ID"] == comment_from_response["id"], "ID комментария не совпадает"
+        assert comment_from_db["comment_post_ID"] == comment_from_response["post"], (
+            "ID поста в БД не совпадает"
+        )
+        assert comment_from_db["comment_content"] in comment_from_response["content"]["rendered"], (
+            "Содержимое комментария в БД не совпадает"
+        )
+        assert comment_from_db["comment_parent"] == comment_from_response["parent"], (
+            "Родительский элемент комментария в БД не совпадает"
         )

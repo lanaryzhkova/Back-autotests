@@ -6,6 +6,7 @@ from helpers.assertions import (
     assert_required_fields,
     assert_comment_values,
     assert_comment_in_db,
+    assert_comment_from_response_and_db,
 )
 
 
@@ -103,3 +104,60 @@ class TestComments:
         comment_from_db = db.get_comment_by_id(post_with_comment["comment_id"])
         with allure.step("Проверить отсутствие записи в БД"):
             assert comment_from_db is None, "Комментарий не перемещен в корзину"
+
+    def test_get_10_last_comments(self, comments_api, create_post_data, create_comment_data, db):
+        post_data = create_post_data()
+        post_id = db.add_post(post_data)
+        comment_data = create_comment_data(post_id)
+        
+        for i in range(1, 10):
+            db.add_comment_to_post(
+                {"post": comment_data["post"],
+                 "content": f"D2 {comment_data["content"]}",
+                 "parent": comment_data["parent"]
+                 }
+            )
+
+        response = comments_api.get_10_last_comments()
+        response_data = response.json()
+
+        assert_status_code(response, 200)
+
+        for comment in response_data: 
+            assert_required_fields(comment, ["id", "post", "content"])
+
+        comments_from_db = db.get_10_last_comments()
+        assert_comment_from_response_and_db(comments_from_db, response_data)
+
+        for comment in response_data:
+            db.delete_comment_by_id(comment["id"])
+
+        db.delete_post_by_title(f"{post_data["title"]}%")
+    
+    def test_get_comment_by_exist_id(self, comments_api, create_post_data, create_comment_data, db):
+        post_data = create_post_data()
+        post_id = db.add_post(post_data)
+        
+        comment_data = create_comment_data(post_id, content="D2 Comment")
+        comment_id = db.add_comment_to_post(comment_data)
+
+        response = comments_api.get_comment_by_id(comment_id)
+        response_data = response.json()
+
+        assert_status_code(response, 200)
+        assert_required_fields(response_data, ["id", "post", "content"])
+
+        comment_from_db = db.get_comment_by_id(comment_id)
+        assert_comment_from_response_and_db(comment_from_db, response_data)
+
+        db.delete_comment_by_id(comment_id)
+        db.delete_post_by_title(f"{post_data["title"]}%")
+
+    def test_get_comment_by_not_exist_id(self, comments_api):
+        response = comments_api.get_comment_by_id(0)
+        response_data = response.json()
+
+        assert_status_code(response, 404)
+        assert_required_fields(response_data, ["code", "message"])
+        assert response_data["code"] == "rest_comment_invalid_id"
+        assert response_data["message"] == "Неверный ID комментария."

@@ -32,9 +32,9 @@ def assert_post_values(response_data: dict, post_data: dict):
     )
 
 
-@allure.step("Проверить данные поста в БД")
-def assert_post_in_db(post_from_db: dict, post_data: dict):
-    """Проверка отправленных данных поста в базе данных"""
+@allure.step("Проверить соответствие данных модели поста данным в БД")
+def assert_post_model_matches_db(post_from_db: dict, post_data: dict):
+    """Проверить соответствие данных модели поста данным в БД"""
     assert post_from_db["post_content"] == post_data["content"], (
         "Содержимое поста в БД не совпадает с ожидаемым"
     )
@@ -48,7 +48,7 @@ def assert_post_in_db(post_from_db: dict, post_data: dict):
 
 @allure.step("Проверить значения полей в теле ответа для комментария")
 def assert_comment_values(response_data: dict, comment_data: dict):
-    """Проверка значений поста в теле ответа"""
+    """Проверка значений комментария в теле ответа"""
     assert response_data["content"]["raw"] == comment_data["content"], (
         "Значение поля content.raw не соответствует ожидаемому"
     )
@@ -64,9 +64,9 @@ def assert_comment_values(response_data: dict, comment_data: dict):
         )
 
 
-@allure.step("Проверить отправленные данные комментария в БД")
-def assert_comment_in_db(comment_from_db: dict, comment_data: dict):
-    """Проверка данных комментария в базе данных"""
+@allure.step("Проверить соответствие данных модели комментария данным в БД")
+def assert_сomment_model_matches_db(comment_from_db: dict, comment_data: dict):
+    """Проверить соответствие данных модели комментария данным в БД"""
     assert comment_from_db["comment_content"] == comment_data["content"], (
         "Текст комментария в БД не совпадает с ожидаемым"
     )
@@ -81,8 +81,9 @@ def assert_comment_in_db(comment_from_db: dict, comment_data: dict):
             "Автор комментария в БД не совпадает с ожидаемым"
         )
 
-@allure.step('Сравнить данные поста из тела ответа и БД')
-def assert_post_from_response_and_db(data_from_db, response_data):
+@allure.step("Сравнить данные поста из тела ответа и БД")
+def assert_post_response_matches_db(data_from_db, response_data):
+    """Проверка соответствия данных поста из тела ответа и БД"""
     if isinstance(data_from_db, dict):
         data_from_db = [data_from_db]
     if isinstance(response_data, dict):
@@ -104,7 +105,8 @@ def assert_post_from_response_and_db(data_from_db, response_data):
         )
 
 @allure.step('Сравнить данные комментария из тела ответа и БД')
-def assert_comment_from_response_and_db(data_from_db, response_data):
+def assert_comment_response_matches_db(data_from_db, response_data):
+    """Проверка соответствия данных комментария из тела ответа и БД"""
     if isinstance(data_from_db, dict):
         data_from_db = [data_from_db]
     if isinstance(response_data, dict):

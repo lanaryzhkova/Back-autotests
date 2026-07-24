@@ -18,22 +18,23 @@ class PostsApi(BaseAPI):
         """Запрос на добавление поста"""
         return self.post_request(get_endpoint(POSTS_ENDPOINT), json=data)
 
-    @allure.step("Отредактировать пост")
+    @allure.step("Отредактировать пост {post_id}")
     def edit_post(self, post_id, data: dict) -> Response:
         """Запрос на редактирование поста"""
         return self.patch_request(get_endpoint(POSTS_ENDPOINT, post_id), json=data)
 
-    @allure.step("Переместить пост в корзину")
+    @allure.step("Переместить пост {post_id} в корзину")
     def move_to_bucket_post(self, post_id: int) -> Response:
         """Запрос на перемещение поста в корзину"""
         return self.delete_request(get_endpoint(POSTS_ENDPOINT, post_id))
 
-    @allure.step("Удалить пост навсегда")
+    @allure.step("Удалить пост {post_id} навсегда")
     def delete_post_permanently(self, post_id: int) -> Response:
         """Запрос на удаление поста навсегда"""
         return self.delete_request(get_endpoint(POSTS_ENDPOINT, post_id, force=True))
 
-    def get_post_by_id(self, post_id) -> Response:
+    @allure.step("Получить пост по id {post_id}")
+    def get_post_by_id(self, post_id: int) -> Response:
         """Запрос на получение поста по id"""
         try:
             return self.get_request(get_endpoint(POSTS_ENDPOINT, post_id))

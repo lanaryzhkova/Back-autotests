@@ -137,6 +137,7 @@ class Database:
             )
             self.connection.commit()
 
+    @allure.step("Добавить комментарий к посту {comment_data}")
     def add_comment_to_post(self, comment_data: dict):
         """Добавить комментарий к посту"""
         with self.connection.cursor() as cursor:

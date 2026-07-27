@@ -1,12 +1,11 @@
-def build_post_payload(**kwargs) -> dict:
+from models import Comment, Post
+
+
+def build_post_payload(**kwargs):
     """Создаёт payload для поста с дефолтными значениями."""
-    payload = {"content": "content", "title": "title", "status": "publish"}
-    payload.update(kwargs)
-    return payload
+    return Post(**kwargs).model_dump(exclude_none=True)
 
 
-def build_comment_payload(post_id: int, **kwargs) -> dict:
+def build_comment_payload(post_id: int, **kwargs):
     """Создаёт payload для комментария с дефолтными значениями."""
-    payload = {"post": post_id, "content": "My comment", "parent": 0}
-    payload.update(kwargs)
-    return payload
+    return Comment(post=post_id, **kwargs).model_dump(exclude_none=True)

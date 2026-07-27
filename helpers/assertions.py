@@ -60,7 +60,7 @@ def assert_comment_values(response_data: dict, comment_data: dict):
     )
     if "author_name" in comment_data:
         assert response_data["author_name"] == comment_data["author_name"], (
-            "Значение поля parent не соответствует ожидаемому"
+            "Значение поля author_name не соответствует ожидаемому"
         )
 
 

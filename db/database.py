@@ -1,6 +1,17 @@
 import allure
 import pymysql
 
+from db.queries import (
+    DELETE_COMMENT_BY_ID_QUERY,
+    DELETE_POST_BY_TITLE_QUERY,
+    INSERT_COMMENT_QUERY,
+    SELECT_10_LAST_COMMENTS_QUERY,
+    SELECT_COMMENT_BY_ID_QUERY,
+    SELECT_POST_BY_ID_QUERY,
+    INSERT_POST_QUERY,
+    SELECT_10_LAST_POSTS_QUERY,
+)
+
 
 class Database:
     """Класс для подключения БД и отправки запросов"""
@@ -19,11 +30,7 @@ class Database:
         """Получить пост по id"""
         with self.connection.cursor() as cursor:
             cursor.execute(
-                """
-                SELECT *
-                FROM wp_posts
-                WHERE ID = %s
-                """,
+                SELECT_POST_BY_ID_QUERY,
                 (post_id,),
             )
             return cursor.fetchone()
@@ -33,11 +40,7 @@ class Database:
         """Получить комментарий по id"""
         with self.connection.cursor() as cursor:
             cursor.execute(
-                """
-                SELECT *
-                FROM wp_comments
-                WHERE comment_ID = %s
-                """,
+                SELECT_COMMENT_BY_ID_QUERY,
                 (comment_id,),
             )
             return cursor.fetchone()
@@ -49,56 +52,7 @@ class Database:
 
         with self.connection.cursor() as cursor:
             cursor.execute(
-                """
-                INSERT INTO wp_posts (
-                    post_author,
-                    post_date,
-                    post_date_gmt,
-                    post_content,
-                    post_title,
-                    post_excerpt,
-                    post_status,
-                    comment_status,
-                    ping_status,
-                    post_password,
-                    post_name,
-                    to_ping,
-                    pinged,
-                    post_modified,
-                    post_modified_gmt,
-                    post_content_filtered,
-                    post_parent,
-                    guid,
-                    menu_order,
-                    post_type,
-                    post_mime_type,
-                    comment_count
-                )
-                VALUES (
-                    1,
-                    NOW(),
-                    UTC_TIMESTAMP(),
-                    %s,
-                    %s,
-                    '',
-                    %s,
-                    'open',
-                    'open',
-                    '',
-                    %s,
-                    '',
-                    '',
-                    NOW(),
-                    UTC_TIMESTAMP(),
-                    '',
-                    0,
-                    '',
-                    0,
-                    'post',
-                    '',
-                    0
-                )
-                """,
+                INSERT_POST_QUERY,
                 (
                     post_data["content"],
                     post_data["title"],
@@ -113,15 +67,7 @@ class Database:
     def get_10_last_posts(self):
         """Получить 10 последних постов"""
         with self.connection.cursor() as cursor:
-            cursor.execute(
-                """
-                SELECT *
-                FROM wp_posts
-                WHERE post_status = 'publish'
-                ORDER BY id DESC
-                LIMIT 10
-                """
-            )
+            cursor.execute(SELECT_10_LAST_POSTS_QUERY)
             return cursor.fetchall()
 
     @allure.step("Удалить пост по заголовку {title} из БД")
@@ -129,10 +75,7 @@ class Database:
         """Удалить пост по заголовку"""
         with self.connection.cursor() as cursor:
             cursor.execute(
-                """
-                DELETE FROM wp_posts
-                WHERE post_title LIKE %s
-                """,
+                DELETE_POST_BY_TITLE_QUERY,
                 (title,),
             )
             self.connection.commit()
@@ -142,41 +85,7 @@ class Database:
         """Добавить комментарий к посту"""
         with self.connection.cursor() as cursor:
             cursor.execute(
-                """
-                INSERT INTO wp_comments (
-                comment_post_ID,
-                comment_author,
-                comment_author_email,
-                comment_author_url,
-                comment_author_IP,
-                comment_date,
-                comment_date_gmt,
-                comment_content,
-                comment_karma,
-                comment_approved,
-                comment_agent,
-                comment_type,
-                comment_parent,
-                user_id
-            )
-            VALUES (
-                %s,
-                'Author_1',
-                'author1@test.com',
-                '',
-                '127.0.0.1',
-                NOW(),
-                UTC_TIMESTAMP(),
-                %s,
-                0,
-                '1',
-                '',
-                'comment',
-                %s,
-                0
-            );
-
-                """,
+                INSERT_COMMENT_QUERY,
                 (
                     comment_data["post"],
                     comment_data["content"],
@@ -191,10 +100,7 @@ class Database:
         """Удалить комментарий по id"""
         with self.connection.cursor() as cursor:
             cursor.execute(
-                """
-                DELETE FROM wp_comments
-                WHERE comment_ID = %s
-                """,
+                DELETE_COMMENT_BY_ID_QUERY,
                 (comment_id,),
             )
             self.connection.commit()
@@ -203,13 +109,5 @@ class Database:
     def get_10_last_comments(self):
         """Получить 10 последних комментариев"""
         with self.connection.cursor() as cursor:
-            cursor.execute(
-                """
-                SELECT *
-                FROM wp_comments
-                WHERE comment_approved = 1
-                ORDER BY comment_ID DESC
-                LIMIT 10
-                """
-            )
+            cursor.execute(SELECT_10_LAST_COMMENTS_QUERY)
             return cursor.fetchall()

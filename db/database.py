@@ -1,16 +1,11 @@
 import allure
 import pymysql
 
-from db.queries import (
-    DELETE_COMMENT_BY_ID_QUERY,
-    DELETE_POST_BY_TITLE_QUERY,
-    INSERT_COMMENT_QUERY,
-    SELECT_10_LAST_COMMENTS_QUERY,
-    SELECT_COMMENT_BY_ID_QUERY,
-    SELECT_POST_BY_ID_QUERY,
-    INSERT_POST_QUERY,
-    SELECT_10_LAST_POSTS_QUERY,
-)
+from db.queries import (DELETE_COMMENT_BY_ID_QUERY, DELETE_POST_BY_TITLE_QUERY,
+                        INSERT_COMMENT_QUERY, INSERT_POST_QUERY,
+                        SELECT_10_LAST_COMMENTS_QUERY,
+                        SELECT_10_LAST_POSTS_QUERY, SELECT_COMMENT_BY_ID_QUERY,
+                        SELECT_POST_BY_ID_QUERY)
 
 
 class Database:

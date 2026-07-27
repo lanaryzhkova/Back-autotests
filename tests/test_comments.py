@@ -1,13 +1,10 @@
 import allure
 import pytest
 
-from helpers.assertions import (
-    assert_comment_response_matches_db,
-    assert_comment_values,
-    assert_required_fields,
-    assert_status_code,
-    assert_сomment_model_matches_db,
-)
+from helpers.assertions import (assert_comment_response_matches_db,
+                                assert_comment_values, assert_required_fields,
+                                assert_status_code,
+                                assert_сomment_model_matches_db)
 
 
 @allure.epic("WordPress API")

@@ -1,14 +1,10 @@
 import allure
 import pytest
 
-from helpers.assertions import (
-    assert_post_model_matches_db,
-    assert_post_response_matches_db,
-    assert_post_values,
-    assert_required_fields,
-    assert_status_code,
-)
-
+from helpers.assertions import (assert_post_model_matches_db,
+                                assert_post_response_matches_db,
+                                assert_post_values, assert_required_fields,
+                                assert_status_code)
 from utils.data_utils import create_posts
 
 

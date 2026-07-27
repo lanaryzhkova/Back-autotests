@@ -1,10 +1,15 @@
 import allure
 import pytest
 
-from helpers.assertions import (assert_post_model_matches_db,
-                                assert_post_response_matches_db,
-                                assert_post_values, assert_required_fields,
-                                assert_status_code)
+from helpers.assertions import (
+    assert_post_model_matches_db,
+    assert_post_response_matches_db,
+    assert_post_values,
+    assert_required_fields,
+    assert_status_code,
+)
+
+from utils.data_utils import create_posts
 
 
 @allure.epic("WordPress API")
@@ -106,14 +111,9 @@ class TestPosts:
     def test_get_10_last_posts(self, posts_api, db, create_post_data):
         """Тестирование получения 10 последних опубликованных постов"""
         post_data = create_post_data()
-        for i in range(1, 11):
-            db.add_post(
-                {
-                    "title": f"D2 {post_data['title']}{i}",
-                    "content": f"D2 {post_data['content']}{i}",
-                    "status": f"{post_data['status']}",
-                }
-            )
+
+        create_posts(db, post_data, 10)
+
         response = posts_api.get_posts()
         assert_status_code(response, 200)
 

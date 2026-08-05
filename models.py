@@ -2,13 +2,13 @@ from pydantic import BaseModel
 
 
 class Post(BaseModel):
-    title: str | None = None
-    content: str | None = None
-    status: str | None = None
+    title: str = "title"
+    content: str = "content"
+    status: str = "publish"
 
 
 class Comment(BaseModel):
-    post: int | None = None
-    content: str | None = None
-    parent: int | None = None
+    post: int
+    content: str = "My comment"
+    parent: int = 0
     author_name: str | None = None
